@@ -11,6 +11,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/partialjson.svg)](https://pypi.org/project/partialjson)
 [![Supported Python versions](https://img.shields.io/pypi/pyversions/partialjson.svg)](#Installation)
 [![Downloads](https://pepy.tech/badge/partialjson)](https://pepy.tech/project/partialjson)
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20my%20work-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/nimaakbarzadeh)
 
 ## Example
 
