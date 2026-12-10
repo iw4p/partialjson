@@ -8,7 +8,7 @@ crashing: ``JSONParser().parse('{"a": [1, 2')`` returns ``{"a": [1, 2]}``.
 from .json5_parser import create_json5_parser
 from .json_parser import JSONParser, create_json_parser
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 __author__ = "Nima Akbarzadeh"
 __author_email__ = "iw4p@protonmail.com"
 __license__ = "MIT"
