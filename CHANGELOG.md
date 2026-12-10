@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-10
+
+### Fixed
+
+- Passing `on_extra_token=None` to `JSONParser`, `create_json_parser` or
+  `create_json5_parser` still printed "Parsed JSON with extra tokens", because
+  `None` fell back to the default printer. It now turns the callback off, as
+  the README documents. Leaving the argument out still prints.
+
 ## [1.2.1] - 2026-12-10
 
 ### Fixed

@@ -41,7 +41,7 @@ _SIMPLE_ESCAPES = {
 
 
 def create_json5_parser(
-    strict: bool = True, on_extra_token: Optional[OnExtraToken] = None
+    strict: bool = True, on_extra_token: Optional[OnExtraToken] = _default_on_extra_token
 ) -> "_JSON5Parser":
     """Create a JSON5 parser."""
     return _JSON5Parser(strict=strict, on_extra_token=on_extra_token)
