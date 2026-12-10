@@ -54,6 +54,10 @@ class _JSONParser:
 
     def parse(self, s: Union[str, bytes, bytearray]) -> Any:
         """Parse ``s``, returning as much of the document as is available."""
+        # Reset first so a previous call's leftover text never outlives it:
+        # the fast path, empty input and a raised error all skip the
+        # assignment below.
+        self.last_parse_reminding = None
         if isinstance(s, (bytes, bytearray)):
             s = self._decode_bytes(s)
         if s[:1] == "\ufeff":

@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `last_parse_reminding` kept the leftover text of an earlier call after a
+  later call that parsed a complete document, got empty input, or raised, so
+  a streaming consumer could process the same tail twice. It is now reset to
+  `None` at the start of every `parse()` (issue #12).
+
 ## [1.2.0] - 2026-09-12
 
 No API changes. Every input that 1.1.0 parsed successfully parses to the same
