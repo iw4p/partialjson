@@ -166,6 +166,25 @@ def test_json5_plain_json_fast_path_without_lib(monkeypatch):
     assert parser.last_parse_reminding is None
 
 
+def test_last_parse_reminding_does_not_leak_between_calls(parser):
+    # Issue #12: leftover text from one call stayed visible after later calls
+    # that took the fast path, got empty input, or raised.
+    parser.on_extra_token = None
+    assert parser.parse('{"id": 1} next') == {"id": 1}
+    assert parser.last_parse_reminding == " next"
+    assert parser.parse('{"id": 2}') == {"id": 2}
+    assert parser.last_parse_reminding is None
+
+    parser.parse("[1] x")
+    assert parser.parse("") == {}
+    assert parser.last_parse_reminding is None
+
+    parser.parse("[1] x")
+    with pytest.raises(ValueError):
+        parser.parse(":atom")
+    assert parser.last_parse_reminding is None
+
+
 # --- input types -------------------------------------------------------------
 
 def test_bytes_input(parser):
