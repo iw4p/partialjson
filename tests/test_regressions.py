@@ -243,6 +243,36 @@ def test_default_on_extra_token_still_prints():
     assert "Parsed JSON with extra tokens" in buf.getvalue()
 
 
+@pytest.mark.parametrize(
+    "make",
+    [
+        create_json_parser,
+        create_json5_parser,
+        JSONParser,
+        lambda **kw: JSONParser(json5_enabled=True, **kw),
+    ],
+    ids=["create_json_parser", "create_json5_parser", "JSONParser", "JSONParser-json5"],
+)
+def test_on_extra_token_none_silences_and_default_prints(make):
+    # The README documents on_extra_token=None as the way to silence the
+    # callback, but None used to fall back to the printing default.
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        silent = make(on_extra_token=None)
+        assert silent.on_extra_token is None
+        assert silent.parse("[1] x") == [1]
+        assert silent.last_parse_reminding == " x"
+    assert buf.getvalue() == ""
+
+    with contextlib.redirect_stdout(buf):
+        make().parse("[1] x")
+    assert "Parsed JSON with extra tokens" in buf.getvalue()
+
+    calls = []
+    make(on_extra_token=lambda *args: calls.append(args)).parse("[1] x")
+    assert calls == [("[1] x", [1], " x")]
+
+
 def test_public_names():
     assert set(partialjson.__all__) >= {"JSONParser", "create_json_parser", "create_json5_parser"}
     assert isinstance(create_json_parser(), partialjson.json_parser._JSONParser)

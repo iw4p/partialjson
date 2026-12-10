@@ -15,15 +15,19 @@ _NUMBER_CHARS = "0123456789.-+eE"
 _NO_KEY = object()  # returned by _scan_key when no key could be read
 
 
-def create_json_parser(
-    strict: bool = True, on_extra_token: Optional[OnExtraToken] = None
-) -> "_JSONParser":
-    """Create a JSON parser (no JSON5 extensions)."""
-    return _JSONParser(strict=strict, on_extra_token=on_extra_token)
-
-
 def _default_on_extra_token(text: str, data: Any, reminding: str) -> None:
     print("Parsed JSON with extra tokens:", {"text": text, "data": data, "reminding": reminding})
+
+
+def create_json_parser(
+    strict: bool = True, on_extra_token: Optional[OnExtraToken] = _default_on_extra_token
+) -> "_JSONParser":
+    """Create a JSON parser (no JSON5 extensions).
+
+    Leftover text after a complete value is passed to ``on_extra_token``; the
+    default prints it, and ``None`` turns the callback off.
+    """
+    return _JSONParser(strict=strict, on_extra_token=on_extra_token)
 
 
 def _is_high_surrogate(hex4: str) -> bool:
@@ -44,10 +48,13 @@ class _JSONParser:
     _VALUE_START: ClassVar[FrozenSet[str]] = frozenset('[{"tfn0123456789.-')
 
     def __init__(
-        self, strict: bool = True, on_extra_token: Optional[OnExtraToken] = None
+        self,
+        strict: bool = True,
+        on_extra_token: Optional[OnExtraToken] = _default_on_extra_token,
     ) -> None:
         self.strict = strict
-        self.on_extra_token: Optional[OnExtraToken] = on_extra_token or _default_on_extra_token
+        # None means no callback; leaving the argument out keeps the printer.
+        self.on_extra_token: Optional[OnExtraToken] = on_extra_token
         self.last_parse_reminding: Optional[str] = None
 
     # ------------------------------------------------------------------ public
@@ -361,7 +368,7 @@ class JSONParser:
         self,
         strict: bool = True,
         json5_enabled: bool = False,
-        on_extra_token: Optional[OnExtraToken] = None,
+        on_extra_token: Optional[OnExtraToken] = _default_on_extra_token,
     ) -> None:
         if json5_enabled:
             from .json5_parser import create_json5_parser
