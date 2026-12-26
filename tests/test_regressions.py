@@ -1,7 +1,9 @@
 """Regression tests for the fixes shipped in 1.2.0."""
 import contextlib
 import io
+import json
 import math
+from unittest.mock import patch
 
 import pytest
 
@@ -188,6 +190,28 @@ def test_last_parse_reminding_does_not_leak_between_calls(parser):
 
 
 # --- input types -------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "encoding",
+    ["utf-8", "utf-8-sig", "utf-16", "utf-16-le", "utf-16-be", "utf-32", "utf-32-le", "utf-32-be"],
+)
+@pytest.mark.parametrize("kind", [bytes, bytearray])
+@pytest.mark.parametrize("strict", [True, False])
+def test_complete_json_byte_encodings(parser, encoding, kind, strict):
+    expected = {"message": "café 😀", "values": [True, None, 1.5], "escaped": "a\nb\\c"}
+    data = kind(json.dumps(expected, ensure_ascii=False).encode(encoding))
+    parser.strict = strict
+    calls = []
+    parser.on_extra_token = lambda *args: calls.append(args)
+    parser.parse("[1] tail")
+    calls.clear()
+
+    with patch("json.loads", wraps=json.loads) as loads:
+        assert parser.parse(data) == expected
+        assert loads.call_count == 1
+    assert parser.last_parse_reminding is None
+    assert calls == []
+
 
 def test_bytes_input(parser):
     assert parser.parse(b'{"a": 1}') == {"a": 1}

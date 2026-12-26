@@ -66,6 +66,11 @@ class _JSONParser:
         # assignment below.
         self.last_parse_reminding = None
         if isinstance(s, (bytes, bytearray)):
+            if json.detect_encoding(s) not in ("utf-8", "utf-8-sig"):
+                try:
+                    return json.loads(s)
+                except ValueError:
+                    pass  # Preserve the existing fallback for partial or invalid bytes.
             s = self._decode_bytes(s)
         if s[:1] == "\ufeff":
             s = s[1:]

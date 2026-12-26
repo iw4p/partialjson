@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.3] - 2026-12-27
+
+### Fixed
+
+- Complete UTF-16 and UTF-32 JSON passed as bytes or bytearray stopped parsing
+  in 1.2.0 because it was decoded as UTF-8 before the complete-document fast
+  path. These inputs now retain the standard library's encoding support,
+  without changing the existing UTF-8 fallback for partial or invalid bytes.
+
 ## [1.2.2] - 2026-12-10
 
 ### Fixed
