@@ -116,6 +116,24 @@ def test_partial_literals(parser, text, expected):
     assert parser.parse(text) == expected
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("[NaN, 1", [math.nan, 1]),
+        ("[Infinity, 1", [math.inf, 1]),
+        ("[-Infinity, 1", [-math.inf, 1]),
+        ('{"loss": NaN, "step": 3', {"loss": math.nan, "step": 3}),
+        ('{"loss": -Infinity, "step": 3', {"loss": -math.inf, "step": 3}),
+        ("[Na", [math.nan]),
+        ("[Inf", [math.inf]),
+        ("[-Inf", [-math.inf]),
+    ],
+)
+def test_nan_and_infinity_in_incomplete_documents(parser, text, expected):
+    # repr, because NaN is not equal to itself.
+    assert repr(parser.parse(text)) == repr(expected)
+
+
 def test_literal_prefix_no_longer_swallows_following_tokens():
     parser = JSONParser()
     with pytest.raises(ValueError):
