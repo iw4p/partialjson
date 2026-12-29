@@ -210,20 +210,22 @@ class _JSONParser:
                     i += 1
                 break
             i = self._skip_space(s, i)
+            # The key may still be streaming in: "id" can be the start of
+            # "id_type", so it must not replace the value of a finished "id".
             if i >= n or s[i] == "}":
                 if key is not None:
-                    acc[key] = None
+                    acc.setdefault(key, None)
                 if i < n:
                     i += 1
                 break
             if s[i] != ":":
                 if key is not None:
-                    acc[key] = None
+                    acc.setdefault(key, None)
                 break
             i += 1  # ':'
             i = self._skip_space(s, i)
             if i >= n or s[i] in ",}":
-                acc[key] = None
+                acc.setdefault(key, None)
                 if i < n:
                     i += 1
                 break
@@ -232,7 +234,7 @@ class _JSONParser:
                 acc[key] = value
             else:
                 if key is not None:
-                    acc[key] = None
+                    acc.setdefault(key, None)
                 break
             i = self._skip_space(s, i)
             if i < n and s[i] == ",":

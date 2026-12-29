@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from legacy_1_1_0_parser import LegacyJSONParser
-from test_compat_1_1_0 import _ends_in_incomplete_escape, _run
+from test_compat_1_1_0 import _ends_in_incomplete_escape, _only_restores_a_value, _run
 
 from partialjson import JSONParser
 
@@ -67,6 +67,8 @@ def main(seed, count):
                 if old[0] == "raised" and new[0] == "ok":
                     continue
                 if strict and _ends_in_incomplete_escape(prefix):
+                    continue
+                if old[0] == new[0] == "ok" and _only_restores_a_value(old[1], new[1]):
                     continue
                 unexplained.append((strict, prefix, old, new))
     print(f"documents={count} prefixes={prefixes} unexplained={len(unexplained)}")

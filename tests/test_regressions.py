@@ -137,6 +137,30 @@ def test_json5_case_insensitive_partial_literals():
     assert parser.parse("{a: +") == {"a": "+"}
 
 
+# --- a key that is still arriving keeps the value of an earlier key ----------
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ('{"id": 1, "id', {"id": 1}),
+        ('{"id": 1, "id"', {"id": 1}),
+        ('{"id": 1, "id_', {"id": 1, "id_": None}),
+        ('{"id": 1, "id_type": "x"', {"id": 1, "id_type": "x"}),
+        ('{"": 1, "', {"": 1}),
+        ('[{"id": {"a": 1}, "id', [{"id": {"a": 1}}]),
+        # A repeated key replaces the first value once its own value arrives.
+        ('{"id": 1, "id":', {"id": 1}),
+        ('{"id": 1, "id": 2', {"id": 2}),
+    ],
+)
+def test_partial_key_keeps_the_value_of_an_earlier_key(parser, text, expected):
+    assert parser.parse(text) == expected
+
+
+def test_json5_partial_unquoted_key_keeps_the_value_of_an_earlier_key():
+    assert create_json5_parser().parse("{id: 1, id") == {"id": 1}
+
+
 # --- JSON5 comments and strings ---------------------------------------------
 
 def test_json5_incomplete_comment_at_end_of_stream():

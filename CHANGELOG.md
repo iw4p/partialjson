@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A key that was still streaming in set the value of an earlier key to `None`
+  whenever the text so far matched it: `{"id": 1, "id` returned `{"id": None}`
+  on the way to `"id_type"`. The earlier value now stays.
+
 ## [1.2.2] - 2026-12-10
 
 ### Fixed

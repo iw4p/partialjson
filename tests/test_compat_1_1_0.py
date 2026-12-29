@@ -7,6 +7,8 @@ must be identical, except where 1.1.0 was demonstrably wrong:
 * 1.1.0 raised on a prefix of a valid document (numbers with exponents).
 * strict mode: the prefix ends inside an incomplete escape sequence or on a
   lone high surrogate, where 1.1.0 discarded the whole string.
+* the prefix ends in a key that repeats an earlier key of the same object,
+  where 1.1.0 set the value of the earlier key to None.
 """
 import contextlib
 import io
@@ -102,6 +104,21 @@ def _sameness(a, b):
     return a == b
 
 
+def _only_restores_a_value(old, new):
+    """Whether the results differ only in one dict value that 1.1.0 set to None."""
+    if isinstance(old, dict) and isinstance(new, dict) and old.keys() == new.keys():
+        changed = [(old[key], new[key]) for key in old if old[key] != new[key]]
+    elif isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        changed = [pair for pair in zip(old, new) if pair[0] != pair[1]]
+    else:
+        return False
+    if len(changed) != 1:
+        return False
+    if isinstance(old, dict) and changed[0][0] is None:
+        return True
+    return _only_restores_a_value(*changed[0])
+
+
 @pytest.mark.parametrize("strict", [True, False], ids=["strict", "non_strict"])
 @pytest.mark.parametrize("doc", CORPUS, ids=range(len(CORPUS)))
 def test_every_prefix_matches_1_1_0(doc, strict):
@@ -118,6 +135,8 @@ def test_every_prefix_matches_1_1_0(doc, strict):
             continue  # 1.1.0 crashed on a prefix of valid JSON; fixed
         if strict and _ends_in_incomplete_escape(prefix):
             continue  # 1.1.0 threw the whole string away; fixed
+        if old[0] == new[0] == "ok" and _only_restores_a_value(old[1], new[1]):
+            continue  # 1.1.0 lost the value of a repeated key; fixed
         unexplained.append((prefix, old, new))
     assert not unexplained, json.dumps(unexplained[:5], indent=2, ensure_ascii=False)
 
