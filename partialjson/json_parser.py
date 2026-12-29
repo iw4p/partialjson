@@ -45,7 +45,7 @@ class _JSONParser:
 
     # Characters that may legally start a value in this dialect. Used by the
     # object parser to decide whether an unexpected character ends the parse.
-    _VALUE_START: ClassVar[FrozenSet[str]] = frozenset('[{"tfn0123456789.-')
+    _VALUE_START: ClassVar[FrozenSet[str]] = frozenset('[{"tfnNI0123456789.-')
 
     def __init__(
         self,
@@ -167,6 +167,13 @@ class _JSONParser:
             return self._scan_literal(s, i, "false", False, e)
         if c == "n":
             return self._scan_literal(s, i, "null", None, e)
+        # json.loads, which parses complete documents, accepts these three too.
+        if c == "N":
+            return self._scan_literal(s, i, "NaN", float("nan"), e)
+        if c == "I":
+            return self._scan_literal(s, i, "Infinity", float("inf"), e)
+        if c == "-" and s[i + 1 : i + 2] == "I":
+            return self._scan_literal(s, i, "-Infinity", float("-inf"), e)
         if c in "0123456789.-":
             return self._scan_number(s, i, e)
         raise e
